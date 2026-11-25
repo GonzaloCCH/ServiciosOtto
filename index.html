@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#10a37f">
+<title>Servicios del hogar</title>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--tx:#1d1d1f;--mu:#6e6e73;--bd:#e0e0e5;--ac:#10a37f;--g:#c9f0dc;--gt:#0b6b4d;--r:#fbd5d5;--rt:#a12020;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#111;--card:#1c1c1e;--tx:#f2f2f2;--mu:#9a9aa0;--bd:#333;--g:#14532d;--gt:#86efac;--r:#5b1f1f;--rt:#fca5a5;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px Roboto,system-ui,-apple-system,sans-serif;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(84px + env(safe-area-inset-bottom,0px))}
+h1{font-size:18px;margin:2px 0 10px}h2{font-size:13px;margin:0 0 8px;color:var(--mu);font-weight:600}h3{font-size:16px;margin:0 0 4px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px;min-width:0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;min-width:0;background:none;border:0;color:var(--mu);font-size:11px;padding:4px 0;line-height:1.3}nav button span{display:block;font-size:19px}nav button.on{color:var(--ac);font-weight:700}
+input,select{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;padding:10px;margin:3px 0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),linear-gradient(135deg,var(--mu) 50%,transparent 50%);background-position:calc(100% - 17px) 19px,calc(100% - 12px) 19px;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;padding:0;-webkit-appearance:auto;appearance:auto;accent-color:var(--ac)}
+label,.lb{font-size:12px;color:var(--mu);display:block}
+.btn{display:block;width:100%;min-height:44px;padding:11px;border:0;border-radius:10px;background:var(--ac);color:#fff;font:inherit;font-weight:600}
+.btn.s{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}.btn.d{background:var(--r);color:var(--rt)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btns .btn{flex:1 1 40%}
+.row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:14px;min-width:0}.row:last-child{border:0}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}.nw{white-space:nowrap}
+.mu{color:var(--mu);font-size:12px;overflow-wrap:anywhere}
+.ib{flex:none;width:40px;height:40px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:17px;padding:0}.ib.d{color:#d33}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.hd b{overflow-wrap:anywhere}
+.bar{height:7px;border-radius:4px;background:var(--r);overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--ac)}
+.chip{display:inline-block;font-size:12px;border-radius:10px;padding:2px 8px;font-weight:600;white-space:nowrap}.ok{background:var(--g);color:var(--gt)}.bad{background:var(--r);color:var(--rt)}
+.pickgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:6px 0 12px}.pick{min-height:42px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;padding:8px}.pick.sel{border:2px solid var(--ac);background:var(--g);color:var(--gt);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.chips label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--tx);border:1px solid var(--bd);background:var(--bg);border-radius:18px;padding:7px 12px;min-height:36px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.m{border-radius:8px;padding:7px 2px;text-align:center;font-size:12px;line-height:1.3;min-width:0;border:1px solid transparent}.m.e{border:1px dashed var(--mu)}.m b{display:block;font-weight:600}.m span{display:block;min-height:15px}.bar.n{background:var(--bd)}.vb{font-size:12px;color:var(--mu);margin:-4px 0 10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:var(--bg);border-radius:10px;padding:8px 6px;text-align:center;min-width:0}.stats b{display:block;font-size:14px;overflow-wrap:anywhere}.stats span{font-size:11px;color:var(--mu)}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.mnav b::first-letter{text-transform:uppercase}.mnav b{font-size:16px;text-align:center;flex:1}.mnav .ib{width:44px;height:44px;font-size:22px}
+.add{display:flex;gap:8px;align-items:flex-start}.add input{margin:0;flex:1}.add .btn{width:auto;flex:none;padding:0 16px}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:90%;text-align:center;background:var(--tx);color:var(--card);padding:8px 14px;border-radius:16px;opacity:0;transition:.2s;pointer-events:none;font-size:13px;z-index:9}#toast.on{opacity:1}
+</style></head><body>
+<h1 id="ttl">💡 Servicios del hogar</h1><div id="v"></div><nav id="n"></nav><div id="toast"></div>
+<script>
+const K='serviciosHogar';let _c=0;
+const uid=()=>Date.now().toString(36)+(_c++).toString(36)+Math.random().toString(36).slice(2,5);
+function def(){const m=['Yo','Hermano 1','Hermano 2','Hermano 3'].map(n=>({id:uid(),name:n}));
+return{cur:'Q',initialBalance:0,members:m,services:['Luz','Internet','Agua'].map(n=>({id:uid(),name:n,p:m.map(x=>x.id)})),accounts:[],rates:{},bills:[],pay:[]}}
+const okS=s=>s&&['members','services','accounts','bills','pay'].every(k=>Array.isArray(s[k]));
+const blank=()=>({cur:'Q',initialBalance:0,members:[],services:[],accounts:[],rates:{},bills:[],pay:[]});
+let SY=null;try{SY=JSON.parse(localStorage.getItem('serviciosSync')||'null')}catch(e){}
+let VIEW=null,VT=0;
+(function(){const m=location.hash.match(/ver=([^&]+)/);let v=null;
+if(m){try{v=JSON.parse(atob(decodeURIComponent(m[1])));if(!v.u||!v.c)v=null}catch(e){v=null}}
+if(v){VIEW=v;try{localStorage.setItem('serviciosViewer',JSON.stringify(v))}catch(e){}}
+else if(!SY){try{VIEW=JSON.parse(localStorage.getItem('serviciosViewer')||'null')}catch(e){}}})();
+let S=def();
+if(VIEW){S=blank();try{const c=JSON.parse(localStorage.getItem('serviciosViewerData')||'null');if(c&&okS(c.d)){S=Object.assign(blank(),c.d);VT=c.t||0}}catch(e){}}
+else try{const x=JSON.parse(localStorage.getItem(K)||'null');if(okS(x))S=Object.assign(def(),x,{rates:x.rates||{},initialBalance:Number(x.initialBalance)||0})}catch(e){}
+const saveSY=()=>{try{localStorage.setItem('serviciosSync',JSON.stringify(SY))}catch(e){}};
+let tmr;
+const save=()=>{if(VIEW)return;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){msg('No se pudo guardar')}
+if(SY){SY.dirty=1;SY.ver=(SY.ver||0)+1;saveSY();clearTimeout(tmr);tmr=setTimeout(push,1200)}};
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const num=s=>{const v=parseFloat(String(s).trim().replace(',','.'));return isFinite(v)?v:NaN};
+const money=n=>S.cur+' '+r2(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const n12=mo=>{const[y,m]=mo.split('-').map(Number);return y*12+m-1};
+const shift=(mo,d)=>{const n=n12(mo)+d;return Math.floor(n/12)+'-'+String(n%12+1).padStart(2,'0')};
+const mlong=mo=>{const[y,m]=mo.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('es',{month:'long',year:'numeric'})};
+const msg=t=>{const e=document.getElementById('toast');e.textContent=t;e.className='on';clearTimeout(msg.t);msg.t=setTimeout(()=>e.className='',2200)};
+const $=id=>document.getElementById(id);
+let tab='res',cm=today().slice(0,7),ce='',addOpen={};
+const nm=(l,id)=>{const x=S[l].find(y=>y.id==id);return x?x.name:'—'};
+// Un recibo por servicio y mes: evita duplicar salidas históricas.
+const uniqueBills=()=>{const map=new Map();S.bills.forEach((b,i)=>{if(b&&b.sv&&b.mo)map.set(b.sv+'|'+b.mo,{b,i})});return [...map.values()].sort((a,b)=>a.i-b.i).map(x=>x.b)};
+const bill=(sv,mo)=>{const list=uniqueBills();for(let i=list.length-1;i>=0;i--)if(list[i].sv==sv&&list[i].mo==mo)return list[i];return null};
+const owed=(b,m)=>{if(!b||!Array.isArray(b.p)||!b.p.includes(m)||!b.p.length)return 0;const cents=Math.round((Number(b.t)||0)*100),base=Math.floor(cents/b.p.length),rem=cents-base*b.p.length,idx=b.p.indexOf(m);return (base+(idx===b.p.length-1?rem:0))/100};
+const ym=n=>Math.floor(n/12)+'-'+String(n%12+1).padStart(2,'0');
+const mlab=n=>new Date(Math.floor(n/12),n%12,1).toLocaleDateString('es',{month:'short',year:'2-digit'});
+const curN=()=>n12(today().slice(0,7));
+let AC={};
+function reqF(mid,sv,n){const rate=num((S.rates||{})[sv]);if(rate>0){const service=S.services.find(x=>x.id==sv);return service&&service.p.includes(mid)?rate:0}const b=bill(sv,ym(n));if(b)return owed(b,mid);
+let best=null;S.bills.forEach(x=>{if(x.sv==sv&&n12(x.mo)<n&&(!best||n12(x.mo)>n12(best.mo)))best=x});
+if(!best)return null;return owed(best,mid)}
+function firstBill(sv){let m=Infinity;uniqueBills().forEach(b=>{if(b.sv==sv)m=Math.min(m,n12(b.mo))});return m}
+function alloc(mid,sv){const key=mid+'|'+sv;if(AC[key])return AC[key];
+const cov={},pays=S.pay.filter(p=>p.m==mid&&p.sv==sv).slice().sort((a,b)=>a.mo.localeCompare(b.mo)||(a.d||'').localeCompare(b.d||'')||(a.id>b.id?1:-1));
+const memberBills=uniqueBills().filter(b=>b.sv==sv&&Array.isArray(b.p)&&b.p.includes(mid));
+const start=pays.length?Math.min(...pays.map(p=>n12(p.mo))):(memberBills.length?Math.min(...memberBills.map(b=>n12(b.mo))):Infinity);
+if(start===Infinity)return AC[key]={cov,extra:0};
+const all=uniqueBills().filter(b=>b.sv==sv),last=Math.max(curN(),...all.map(b=>n12(b.mo)),...pays.map(p=>n12(p.mo)));
+const dues=[];
+for(let n=start;n<=last;n++){const q=reqF(mid,sv,n);if(q>0)dues.push({mo:ym(n),q:r2(q)})}
+pays.forEach(p=>{let r=Number(p.a)||0;for(const b of dues){if(b.mo<p.mo)continue;const k=n12(b.mo),need=Math.max(0,b.q-(cov[k]||0));if(need<=1e-6)continue;const put=Math.min(r,need);cov[k]=r2((cov[k]||0)+put);r=r2(r-put);if(r<=1e-9)break}});
+// El disponible real se calcula únicamente con abonos registrados menos la parte
+// de los recibos reales que corresponde a esta persona. No se cobran meses estimados.
+const paid=pays.reduce((a,p)=>a+(Number(p.a)||0),0);
+const isStarlink=(S.services.find(x=>x.id==sv)?.name||'').trim().toLowerCase()==='starlink';
+const spent=uniqueBills().filter(b=>b.sv==sv&&Array.isArray(b.p)&&b.p.includes(mid))
+  .reduce((a,b)=>{
+    const total=Number(b.t??b.total??b.a)||0;
+    if(!isStarlink)return a+total/b.p.length;
+    // Starlink: repartir centavos sin crear ni perder centavos por redondeo.
+    const cents=Math.round(total*100),base=Math.floor(cents/b.p.length),remainder=cents-base*b.p.length;
+    const idx=b.p.indexOf(mid);
+    return a+(base+(idx>=0&&idx<remainder?1:0))/100;
+  },0);
+return AC[key]={cov,extra:r2(paid-spent)}}
+const paidBy=(m,sv,mo)=>r2(alloc(m,sv).cov[n12(mo)]||0);
+function sinfo(mid,sv){const A=alloc(mid,sv),pys=S.pay.filter(p=>p.m==mid&&p.sv==sv);
+if(!S.bills.some(b=>b.sv==sv&&b.p.includes(mid))&&!pys.length)return null;
+let st=Infinity,la=curN();uniqueBills().forEach(b=>{if(b.sv==sv)la=Math.max(la,n12(b.mo))});
+if(pys.length)st=Math.min(...pys.map(p=>n12(p.mo)));else uniqueBills().forEach(b=>{if(b.sv==sv&&Array.isArray(b.p)&&b.p.includes(mid))st=Math.min(st,n12(b.mo))});
+Object.keys(A.cov).forEach(k=>la=Math.max(la,+k));
+const n=Math.max(12,la-st+2),cells=[],ci=curN();let upto=-1,brk=false,pend=0;
+for(let k=st;k<st+n;k++){const actual=bill(sv,ym(k)),q=reqF(mid,sv,k)||0,v=A.cov[k]||0,est=!actual;let t='na';if(q)t=v>=q-.005?'full':v>0?'part':'none';
+cells.push({k,q,v,t,est});if(!brk){if(t=='full')upto=k;else if(t!='na')brk=true}
+if(q&&!est&&k<=ci)pend+=Math.max(0,q-v)}
+return{cells,upto,pend:r2(pend),extra:A.extra}}
+function cellH(c){const p=c.q?Math.min(100,c.v/c.q*100):0;let bg,tx='';
+if(c.t=='na'){bg='var(--bg)';tx='—'}else if(c.t=='full'){bg='var(--g)';tx='✓'}else if(c.t=='part'){bg=`linear-gradient(90deg,var(--g) ${p}%,var(--r) ${p}%)`;tx=r2(c.v).toFixed(2)}else bg='var(--r)';
+return `<div class="m${c.est?' e':''}" style="background:${bg}"><span>${c.t=='part'?money(c.v):c.t=='full'? 'Pagado':''}</span><b>${mlab(c.k)}</b><span>${c.t=='part'?'Pendiente '+money(Math.max(0,c.q-c.v)):tx}</span></div>`}
+let sel='';
+function pickP(v){sel=v;if(VIEW)try{localStorage.setItem('serviciosMe',v)}catch(e){};draw()}
+function persona(){if(!S.members.length||!S.services.length)return empty('Agrega personas y servicios en Ajustes.');
+if(!S.members.some(m=>m.id==sel)){let me='';try{me=localStorage.getItem('serviciosMe')||''}catch(e){}sel=S.members.some(m=>m.id==me)?me:S.members[0].id}
+const mid=sel,items=S.services.map(s=>({s,i:sinfo(mid,s.id)})).filter(x=>x.i);
+const tp=sumB(S.pay.filter(p=>p.m==mid),p=>p.a),pen=0;
+let h=`<div class="card"><label>Persona</label><select onchange="pickP(this.value)">${optL('members',mid)}</select><div class="stats"><div><b>${money(tp)}</b><span>Abonado total</span></div><div><b style="color:${pen>0?'var(--rt)':'var(--gt)'}">${money(pen)}</b><span>Debe hasta hoy</span></div><div><b>${items.length}</b><span>Servicios</span></div></div></div>`;
+if(!items.length)return h+'<div class="card"><div class="mu">Esta persona aún no tiene recibos ni abonos.</div></div>';
+h+=`<div class="card"><h2>Pagado hasta</h2>${items.map(x=>`<div class="row"><div class="grow"><b>${E(x.s.name)}</b><div class="mu">${x.i.upto>=0?'Pagado hasta '+mlong(ym(x.i.upto)):'Aún sin meses pagados'}</div></div><span class="chip ok">✓ Sin deuda individual</span></div>`).join('')}</div>`;
+h+=items.map(x=>{const balance=x.i.extra;return `<div class="card"><div class="hd"><b>${E(x.s.name)}</b><b class="nw">Disponible: ${money(balance)}</b></div><div class="mu">${x.i.upto>=0?'Pagado hasta '+mlong(ym(x.i.upto)):'Aún sin meses pagados'}</div><div class="grid" style="margin-top:8px">${x.i.cells.map(cellH).join('')}</div>${x.i.extra>0?`<div class="mu" style="margin-top:8px">Saldo a favor: ${money(x.i.extra)}</div>`:''}</div>`}).join('');
+return h+'<div class="mu" style="margin-bottom:12px">Verde = pagado · rojo = pendiente · mitad verde = abono parcial · borde punteado = mes sin recibo todavía (se calcula con el último recibo).</div>'}
+const sumB=(arr,f)=>arr.reduce((a,x)=>a+f(x),0);
+// Las salidas pertenecen al servicio, no a la fecha en que se agregó cada persona.
+// Por eso cada hermano descuenta el total completo de las salidas históricas de ese servicio.
+const spentForService=sv=>r2(sumB(uniqueBills().filter(b=>b.sv==sv),b=>Number(b.t??b.total??b.a)||0));
+const spentForMemberService=(mid,sv)=>r2(sumB(uniqueBills().filter(b=>b.sv==sv&&Array.isArray(b.p)&&b.p.includes(mid)),b=>{const people=Array.isArray(b.p)?b.p.length:0;return people>0?(Number(b.t??b.total??b.a)||0)/people:0}));
+function mstats(mo){let tot=0,ow=0,pd=0,pe=0;S.services.forEach(s=>{const b=bill(s.id,mo);if(b)tot+=b.t;S.members.forEach(m=>{const o=owed(b,m.id),p=paidBy(m.id,s.id,mo);ow+=o;pd+=p;pe+=Math.max(0,o-p)})});return{tot,ow,pd,pe}}
+const mv=d=>{cm=shift(cm,d);ce='';draw()};
+const monthNav=()=>`<div class="mnav"><button class="ib" onclick="mv(-1)" aria-label="Mes anterior">‹</button><b>${mlong(cm)}</b><button class="ib" onclick="mv(1)" aria-label="Mes siguiente">›</button></div>`;
+const optL=(l,s,extra)=>(extra||'')+S[l].map(x=>`<option value="${x.id}" ${x.id==s?'selected':''}>${E(x.name)}</option>`).join('');
+const METH=['Efectivo','Transferencia','Depósito','Otro'];
+const optN=(l,s)=>l.map(x=>`<option ${x==s?'selected':''}>${E(x)}</option>`).join('');
+const go=t=>{tab=t;ce='';draw();scrollTo(0,0)};
+const chipsFor=(ids,pre)=>S.members.map(m=>`<label><input type="checkbox" id="${pre}_${m.id}" ${ids.includes(m.id)?'checked':''} onchange="bh('${pre.slice(3)}')"> ${E(m.name)}</label>`).join('');
+
+/* ---------- Salidas ---------- */
+let editingBill='';
+function saveBill(id){const sv=$('out_sv').value,mo=$('out_mo').value||cm,t=num($('out_total').value);if(!(t>0))return msg('Escribe cuánto se pagó');const service=S.services.find(x=>x.id==sv);const p=(service?.p||[]).filter(mid=>S.members.some(m=>m.id==mid));if(!p.length)return msg('Este servicio no tiene personas asignadas');const note=$('out_note').value.trim();let b=id?S.bills.find(x=>x.id==id):bill(sv,mo);if(b){b.sv=sv;b.mo=mo;b.t=r2(t);b.p=p;b.n=note}else S.bills.push({id:uid(),sv,mo,t:r2(t),p,n:note,c:''});editingBill='';save();msg('Salida guardada');draw()}
+function editBill(id){editingBill=id;draw()}
+function delBill(id){if(!confirm('¿Eliminar esta salida? Los saldos se recalcularán.'))return;S.bills=S.bills.filter(b=>b.id!=id);editingBill='';save();draw()}
+function showOutInfo(){const e=$('out_info');if(!e){return}const sv=$('out_sv').value,s=S.services.find(x=>x.id==sv),people=(s?.p||[]).map(id=>nm('members',id));e.textContent='Se dividirá únicamente entre: '+(people.join(', ')||'nadie asignado')}
+function salidas(){if(!S.services.length)return empty('Primero agrega tus servicios en Ajustes.');const editing=editingBill?S.bills.find(b=>b.id==editingBill):null;const mo=editing?.mo||cm,sv=editing?.sv||S.services[0]?.id;return monthNav()+`<div class="card"><h2>${editing?'Editar salida':'Registrar salida'}</h2><label>Servicio que se pagó</label><select id="out_sv" onchange="showOutInfo()">${optL('services',sv)}</select><div id="out_info" class="mu" style="margin:0 0 10px"></div><label>Mes</label><input id="out_mo" type="month" value="${E(mo)}"><label>Total pagado este mes</label><input id="out_total" type="text" inputmode="decimal" value="${editing?E(editing.t):''}" placeholder="0.00"><label>Notas</label><input id="out_note" type="text" value="${editing?E(editing.n||''):''}" placeholder="Opcional"><button class="btn" onclick="saveBill('${editing?editing.id:''}')">${editing?'Guardar cambios':'Registrar pago'}</button>${editing?`<button class="btn s" style="margin-top:7px" onclick="editingBill='';draw()">Cancelar</button>`:''}</div><div class="card"><h2>Salidas de ${mlong(cm)}</h2>${S.bills.filter(b=>b.mo==cm).length?S.bills.filter(b=>b.mo==cm).map(b=>`<div class="row"><div class="grow"><b>${E(nm('services',b.sv))}</b><div class="mu">${E(b.n||'')} · ${b.p.length} persona(s) · ${mlong(b.mo)}</div><b>${money(b.t)}</b></div><button class="ib" onclick="editBill('${b.id}')" aria-label="Editar salida">✎</button><button class="ib d" onclick="delBill('${b.id}')" aria-label="Eliminar salida">×</button></div>`).join(''):'<div class="mu">Sin salidas registradas este mes.</div>'}</div>`}
+/* ---------- Abonos ---------- */
+let selectedServices=[];
+function nextDueMonth(mid,sv){const A=alloc(mid,sv),due=S.bills.filter(b=>b.sv==sv&&b.p.includes(mid)).sort((a,b)=>a.mo.localeCompare(b.mo));for(const b of due){const k=n12(b.mo),q=owed(b,mid);if((A.cov[k]||0)<q-.005)return b.mo}return due.length?shift(due[due.length-1].mo,1):today().slice(0,7)}
+function updateAbonoMonth(){const mid=$('pm')?.value;if(!mid)return;selectedServices=selectedServices.filter(id=>S.services.some(s=>s.id==id&&Array.isArray(s.p)&&s.p.includes(mid)));drawAbonoButtons();if(!selectedServices.length)return;const mo=nextDueMonth(mid,selectedServices[0]);const f=$('pmo');if(f)f.value=mo}
+function toggleService(id){const mid=$('pm')?.value;if(!mid||!S.services.some(s=>s.id==id&&Array.isArray(s.p)&&s.p.includes(mid)))return;selectedServices=selectedServices.includes(id)?[]:[id];drawAbonoButtons();updateAbonoMonth()}
+function drawAbonoButtons(){const el=$('serviceBtns');if(!el)return;const mid=$('pm')?.value;el.innerHTML=S.services.filter(x=>mid&&Array.isArray(x.p)&&x.p.includes(mid)).map(x=>`<button type="button" class="pick ${selectedServices.includes(x.id)?'sel':''}" onclick="toggleService('${x.id}')">${selectedServices.includes(x.id)?'✓ ':''}${E(x.name)}</button>`).join('')||'<div class="mu">Esta persona no participa en ningún servicio.</div>'}
+function addP(){const a=num($('pa').value),mid=$('pm').value,sv=selectedServices[0];if(!(a>0))return msg('Escribe un monto');if(!mid)return msg('Elige quién abona');if(!sv)return msg('Selecciona un servicio');const mo=$('pmo').value||today().slice(0,7);cm=mo;AC={};S.pay.unshift({id:uid(),m:mid,sv,mo,a:r2(a),d:$('pd').value||today(),t:'',c:'',n:''});save();selectedServices=[];msg('Abono guardado para '+nm('services',sv));draw()}
+function upP(id,p,v,t){const x=S.pay.find(y=>y.id==id);if(!x)return;if(t=='n'){v=num(v);if(!(v>0)){msg('Monto no válido');draw();return}v=r2(v)}else if((t=='d'||t=='mo')&&!v){draw();return}x[p]=v;AC={};save();draw()}
+function fld(id,p,lb,t,v,inner){const c=`onchange="upP('${id}','${p}',this.value,'${t}')"`;return `<label>${lb}</label>`+(inner!=null?`<select ${c}>${inner}</select>`:`<input type="${t=='d'?'date':t=='mo'?'month':'text'}" ${t=='n'?'inputmode="decimal"':''} value="${E(v)}" ${c}>`)}
+function delP(id){if(!confirm('¿Eliminar este abono?'))return;S.pay=S.pay.filter(p=>p.id!=id);AC={};ce='';save();draw()}
+const ted=id=>{ce=ce===id?'':id;draw()};
+function prow(p){const open=ce==='p'+p.id;return `<div style="border-bottom:1px solid var(--bd)"><div class="row" style="border:0"><div class="grow"><b>${E(nm('members',p.m))}</b> · ${E(nm('services',p.sv))} · ${money(p.a)}<div class="mu">${E(p.d||'')}${p.n?' · '+E(p.n):''}</div></div><button class="ib" onclick="ted('p${p.id}')" aria-label="Editar">${open?'✓':'✎'}</button><button class="ib d" onclick="delP('${p.id}')" aria-label="Eliminar">×</button></div>${open?`<div style="padding-bottom:6px">${fld(p.id,'m','Persona','x',0,optL('members',p.m))+fld(p.id,'sv','Servicio','x',0,optL('services',p.sv))+fld(p.id,'mo','Mes','mo',p.mo)+fld(p.id,'a','Monto','n',p.a)+fld(p.id,'d','Fecha','d',p.d||today())}</div>`:''}</div>`}
+function pagos(){if(!S.members.length||!S.services.length)return empty('Agrega personas y servicios en Ajustes.');const l=S.pay.filter(p=>p.mo==cm);return monthNav()+`<div class="card"><h2>Registrar abono</h2><label>Persona que abona</label><select id="pm" onchange="updateAbonoMonth()">${optL('members',S.members[0]?.id)}</select><label>Servicio al que corresponde este abono (selecciona solo uno)</label><div id="serviceBtns" class="pickgrid"></div><label>Monto total del abono</label><input id="pa" type="text" inputmode="decimal" placeholder="0.00"><label>Fecha</label><input id="pd" type="date" value="${today()}"><label>Mes al que corresponde</label><input id="pmo" type="month" value="${cm}"><button class="btn" onclick="addP()">Guardar abono</button></div><div class="card"><h2>Abonos de ${mlong(cm)}</h2>${l.length?l.map(prow).join(''):'<div class="mu">Sin abonos este mes.</div>'}</div>`}
+/* ---------- Resumen ---------- */
+let summaryMember='';
+function setInitialBalance(){const v=num($('initial_balance').value);if(!isFinite(v)||v<0)return msg('Monto no válido');S.initialBalance=r2(v);save();msg('Saldo inicial guardado');draw()}
+function resumen(){if(!S.services.length||!S.members.length)return empty('Agrega personas y servicios en Ajustes.');if(!S.members.some(m=>m.id==summaryMember))summaryMember=S.members[0].id;let h=monthNav()+`<div class="card"><h2>Saldo inicial de caja</h2><label>Dinero que ya había en caja (no se divide entre personas)</label><div class="add"><input id="initial_balance" type="number" min="0" step="0.01" value="${E(S.initialBalance||0)}"><button class="btn" onclick="setInitialBalance()">Guardar</button></div></div><div class="card"><h2>Disponible por servicio</h2>`;h+=S.services.map(s=>{const bal=s.name.trim().toLowerCase()==='luz'?r2(sumB(S.pay.filter(p=>p.sv==s.id),p=>p.a)-spentForService(s.id)):r2(S.members.reduce((a,m)=>a+alloc(m.id,s.id).extra,0));return `<div class="row"><div class="grow"><b>${E(s.name)}</b></div><b class="nw">${money(bal)}</b></div>`}).join('')+`<div class="row"><span class="grow"><b>Disponible general + caja</b></span><b class="nw">${money(r2((S.initialBalance||0)+S.services.filter(s=>s.name.trim().toLowerCase()==='luz').reduce((a,s)=>a+S.members.reduce((v,m)=>v+alloc(m.id,s.id).extra,0),0)))}</b></div></div>`;h+=`<div class="card"><h2>Disponible por persona</h2><label>Selecciona una persona</label><select onchange="summaryMember=this.value;draw()">${optL('members',summaryMember)}</select>`;const m=S.members.find(x=>x.id==summaryMember);if(m){const rows=S.services.filter(s=>s.p.includes(m.id)||S.pay.some(p=>p.m==m.id&&p.sv==s.id)).map(s=>{const balance=s.name.trim().toLowerCase()==='luz'?r2(sumB(S.pay.filter(p=>p.m==m.id&&p.sv==s.id),p=>p.a)-spentForMemberService(m.id,s.id)):alloc(m.id,s.id).extra;return `<div class="row"><span class="grow">${E(s.name)}</span><b class="nw">${money(balance)}</b></div>`}).join('');h+=`<div style="margin-top:8px"><b>${E(m.name)}</b>${rows||'<div class="mu">Sin movimientos.</div>'}</div>`}return h+`</div><div class="card"><div class="row"><span class="grow">Saldo inicial de caja</span><b class="nw">${money(S.initialBalance||0)}</b></div></div>`}
+/* ---------- Ajustes ---------- */
+const empty=t=>VIEW?`<div class="card"><div class="mu">Aún no hay datos. Cuando el administrador los suba aparecerán aquí.</div></div>`:`<div class="card"><div class="mu">${t}</div><button class="btn" style="margin-top:10px" onclick="go('cfg')">Ir a Ajustes</button></div>`;
+const CAT={members:['Personas','Nombre de la persona'],services:['Servicios','Ej: Luz, Internet, Agua…']};
+const dup=(k,name,id)=>S[k].some(x=>x.id!=id&&x.name.toLowerCase()==name.toLowerCase());
+function addC(k){const i=$('new_'+k),name=i.value.trim();if(!name)return msg('Escribe un nombre');if(dup(k,name))return msg('Ya existe');
+const x={id:uid(),name};if(k=='services')x.p=S.members.map(m=>m.id);S[k].push(x);if(k=='members')S.services.forEach(s=>s.p.push(x.id));save();msg('Agregado');draw();const j=$('new_'+k);if(j)j.focus()}
+function saveC(k,id){const name=$('en_'+id).value.trim();if(!name)return msg('Escribe un nombre');if(dup(k,name,id))return msg('Ya existe');
+const x=S[k].find(y=>y.id==id);x.name=name;if(k=='services')x.p=S.members.filter(m=>$('ep_'+id+'_'+m.id).checked).map(m=>m.id);ce='';save();msg('Cambios guardados');draw()}
+function delC(k,id){const x=S[k].find(y=>y.id==id);if(!x)return;
+const used=k=='members'?S.pay.filter(p=>p.m==id).length:k=='services'?S.bills.filter(b=>b.sv==id).length+S.pay.filter(p=>p.sv==id).length:S.pay.filter(p=>p.c==id).length+S.bills.filter(b=>b.c==id).length;
+const w=k=='accounts'?'Se conservan los registros, pero quedarán sin cuenta.':'También se borran sus recibos y abonos.';
+if(!confirm(`¿Eliminar "${x.name}"?`+(used?`\n\nTiene ${used} registro(s). ${w}`:'')))return;
+S[k]=S[k].filter(y=>y.id!=id);
+if(k=='members'){S.pay=S.pay.filter(p=>p.m!=id);S.services.forEach(s=>s.p=s.p.filter(y=>y!=id));S.bills.forEach(b=>b.p=b.p.filter(y=>y!=id));S.bills=S.bills.filter(b=>b.p.length)}
+if(k=='services'){S.bills=S.bills.filter(b=>b.sv!=id);S.pay=S.pay.filter(p=>p.sv!=id)}
+if(k=='accounts'){S.pay.forEach(p=>{if(p.c==id)p.c=''});S.bills.forEach(b=>{if(b.c==id)b.c=''})}
+ce='';save();draw()}
+function catCard(k){const[t,ph]=CAT[k];
+return `<div class="card"><h2>${t}</h2><div class="add"><input id="new_${k}" type="text" placeholder="${ph}" onkeydown="if(event.key=='Enter')addC('${k}')"><button class="btn" onclick="addC('${k}')">Agregar</button></div>
+<div style="margin-top:8px">${S[k].length?S[k].map(x=>{const open=ce==='c'+x.id;
+return `<div style="border-bottom:1px solid var(--bd)"><div class="row" style="border:0"><div class="grow"><b>${E(x.name)}</b>${k=='services'?`<div class="mu">Participan: ${x.p.map(id=>E(nm('members',id))).join(', ')||'nadie'}</div>`:''}</div><button class="ib" onclick="ted('c${x.id}')" aria-label="Editar">${open?'✕':'✎'}</button><button class="ib d" onclick="delC('${k}','${x.id}')" aria-label="Eliminar">×</button></div>
+${open?`<div style="padding-bottom:8px"><label>Nombre</label><input id="en_${x.id}" type="text" value="${E(x.name)}">${k=='services'?`<label>Personas que pagan este servicio</label><div class="chips">${S.members.map(m=>`<label><input type="checkbox" id="ep_${x.id}_${m.id}" ${x.p.includes(m.id)?'checked':''}> ${E(m.name)}</label>`).join('')}</div>`:''}<button class="btn" onclick="saveC('${k}','${x.id}')">Guardar cambios</button></div>`:''}</div>`}).join(''):'<div class="mu">Aún no hay nada. Escribe un nombre arriba y toca Agregar.</div>'}</div></div>`}
+function setCur(){S.cur=$('cur').value.trim()||'Q';save();msg('Guardado');draw()}
+function setRate(id){const v=num($('rate_'+id).value);if(!isFinite(v)||v<0)return msg('Monto no válido');S.rates=S.rates||{};S.rates[id]=r2(v);save();msg('Cuota mensual guardada');draw()}
+function exp(){const b=new Blob([JSON.stringify(Object.assign({},S,SY?{_sync:SY}:{}))],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='respaldo-servicios-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);msg('Respaldo descargado')}
+function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!okS(x))throw 0;if(!confirm('Esto reemplaza todos los datos actuales. ¿Continuar?'))return;const sy=x._sync;S=Object.assign(def(),x);delete S._sync;if(sy&&sy.u&&sy.c){SY=sy;SY.dirty=1;saveSY()}save();msg('Respaldo restaurado');draw()}catch(e){alert('El archivo no es un respaldo válido')}};r.readAsText(f)}
+function wipe(){if(!confirm('¿Borrar TODOS los datos de la app?')||!confirm('Esta acción no se puede deshacer. ¿Seguro?'))return;S=def();save();ce='';draw()}
+async function upd(){try{for(const x of await navigator.serviceWorker.getRegistrations())await x.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.reload()}
+function ajustes(){return catCard('members')+catCard('services')+`<div class="card"><h2>Cuota mensual por persona</h2><div class="mu">Define cuánto debe aportar cada persona por servicio cada mes.</div>${S.services.map(x=>`<label style="margin-top:10px">${E(x.name)}</label><div class="add"><input id="rate_${x.id}" type="text" inputmode="decimal" value="${E((S.rates||{})[x.id]??'')}" placeholder="0.00"><button class="btn" onclick="setRate('${x.id}')">Guardar</button></div>`).join('')}</div>`+shareCard()+
+`<div class="card"><h2>Moneda</h2><label>Símbolo (Q, $, L…)</label><input id="cur" type="text" maxlength="4" value="${E(S.cur)}"><button class="btn" onclick="setCur()">Guardar</button></div>
+<div class="card"><h2>Respaldo de datos</h2><div class="btns"><button class="btn s" onclick="exp()">Guardar respaldo</button><button class="btn s" onclick="$('imf').click()">Restaurar respaldo</button></div><input id="imf" type="file" accept=".json,application/json" style="display:none" onchange="imp(this.files[0]);this.value=''"><div class="mu" style="margin-top:8px">Se guarda como archivo en tu teléfono.</div></div>
+<div class="card"><div class="btns"><button class="btn s" onclick="upd()">Actualizar app</button><button class="btn d" onclick="wipe()">Borrar todo</button></div></div>`}
+
+function draw(){AC={};
+const T=VIEW?[['res','📊','Resumen'],['per','👤','Persona']]:[['res','📊','Resumen'],['pag','💵','Abonos'],['out','↗','Salidas'],['per','👤','Personas'],['cfg','⚙️','Ajustes']];
+if(!T.some(x=>x[0]==tab))tab='res';
+$('n').innerHTML=T.map(([k,i,l])=>`<button class="${tab==k?'on':''}" onclick="go('${k}')"><span>${i}</span>${l}</button>`).join('');
+$('ttl').textContent=VIEW?'👀 Servicios del hogar':'💡 Servicios del hogar';
+$('v').innerHTML=(VIEW?`<div class="vb">${vtext()}</div>`:'')+(tab=='res'?resumen():tab=='per'?persona():tab=='pag'?pagos():tab=='out'?salidas():ajustes());
+if(tab=='pag')drawAbonoButtons();if(tab=='out')showOutInfo()}
+/* ---------- Sincronización (admin) y modo ver ---------- */
+const FB={auth:'https://identitytoolkit.googleapis.com/v1/accounts:signUp',ref:'https://securetoken.googleapis.com/v1/token'};
+const base=u=>String(u).trim().replace(/\/+$/,'').replace(/\.json$/,'');
+const rand=()=>{const a=new Uint8Array(14);crypto.getRandomValues(a);return Array.from(a,x=>x.toString(36).padStart(2,'0')).join('')};
+const hora=t=>new Date(t).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+async function tok(){if(SY.idt&&Date.now()<SY.exp-60000)return SY.idt;let r,j;
+if(SY.rt){r=await fetch(FB.ref+'?key='+encodeURIComponent(SY.k),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(SY.rt)});j=await r.json();if(!r.ok)throw new Error('auth');SY.idt=j.id_token;SY.rt=j.refresh_token;SY.exp=Date.now()+(+j.expires_in)*1000}
+else{r=await fetch(FB.auth+'?key='+encodeURIComponent(SY.k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});j=await r.json();if(!r.ok)throw new Error('auth');SY.idt=j.idToken;SY.rt=j.refreshToken;SY.uid=j.localId;SY.exp=Date.now()+(+j.expiresIn)*1000}
+saveSY();return SY.idt}
+let busy=false,syErr='';
+function syText(){if(!SY)return'';if(SY.dirty)return navigator.onLine?(syErr?'⚠️ No se pudo subir ('+syErr+'). Se reintenta solo.':'⏳ Subiendo cambios…'):'📴 Sin internet. Los cambios se subirán al conectarte.';return SY.last?'✅ Todo subido · '+hora(SY.last):'✅ Conectado'}
+const syUI=()=>{const e=$('syst');if(e)e.textContent=syText()};
+async function push(){if(!SY||VIEW||busy||!SY.dirty)return;if(!navigator.onLine){syUI();return}
+busy=true;const v=SY.ver||0;
+try{const t=await tok();const r=await fetch(`${SY.u}/h/${SY.c}.json?auth=${encodeURIComponent(t)}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({o:SY.uid,t:Date.now(),d:JSON.stringify(S)})});
+if(!r.ok)throw new Error('base '+r.status);if((SY.ver||0)===v)SY.dirty=0;SY.last=Date.now();syErr='';saveSY()}
+catch(e){syErr=e.message||'error'}finally{busy=false;syUI()}}
+async function syConnect(){const u=base($('sy_u').value),k=$('sy_k').value.trim();if(!/^https:\/\//.test(u)||!k)return msg('Llena los dos campos');
+if(!navigator.onLine)return msg('Necesitas internet para conectar');
+SY={u,k,c:rand(),dirty:1,ver:1};saveSY();msg('Conectando…');await push();
+if(SY.dirty){SY=null;try{localStorage.removeItem('serviciosSync')}catch(e){}alert('No se pudo conectar. Revisa la dirección y la clave, que el acceso anónimo esté activado y que pegaste las reglas.')}else msg('¡Conectado!');draw()}
+const vlink=()=>location.href.split('#')[0]+'#ver='+encodeURIComponent(btoa(JSON.stringify({u:SY.u,c:SY.c})));
+async function copyLink(){const l=vlink();try{await navigator.clipboard.writeText(l);msg('Enlace copiado')}catch(e){prompt('Copia este enlace:',l)}}
+async function shareLink(){const l=vlink();if(navigator.share){try{await navigator.share({title:'Servicios del hogar',text:'Mira el resumen de pagos de los servicios:',url:l});return}catch(e){if(e&&e.name=='AbortError')return}}copyLink()}
+function syNow(){if(!SY)return;SY.dirty=1;SY.ver=(SY.ver||0)+1;saveSY();push()}
+function syOff(){if(!confirm('¿Dejar de compartir desde este teléfono? Los datos en línea no se borran.'))return;SY=null;try{localStorage.removeItem('serviciosSync')}catch(e){}draw()}
+function shareCard(){if(!SY)return `<div class="card"><h2>Compartir con los demás (solo ver)</h2><div class="mu" style="margin-bottom:8px">Necesita una base de datos gratuita de Firebase. Los pasos están en GUIA-COMPARTIR.md.</div><label>Dirección de la base de datos</label><input id="sy_u" type="text" placeholder="https://…firebasedatabase.app" autocapitalize="off"><label>Clave API</label><input id="sy_k" type="text" placeholder="AIza…" autocapitalize="off"><button class="btn" onclick="syConnect()">Conectar y crear enlace</button></div>`;
+return `<div class="card"><h2>Compartir con los demás (solo ver)</h2><div id="syst" class="mu" style="margin-bottom:10px">${syText()}</div><div class="btns"><button class="btn" onclick="shareLink()">Compartir enlace</button><button class="btn s" onclick="copyLink()">Copiar enlace</button><button class="btn s" onclick="syNow()">Sincronizar ahora</button><button class="btn d" onclick="syOff()">Desconectar</button></div></div>`}
+/* modo ver */
+let vst='',es=null,vt;
+const vtext=()=>vst=='ok'?'🟢 En vivo · actualizado '+hora(VT):vst=='bad'?'⚠️ Enlace no válido o sin datos.'+(VT?' Mostrando datos del '+hora(VT):''):(navigator.onLine?'🔄 Conectando…':'📴 Sin conexión')+(VT?' · datos del '+hora(VT):'');
+async function vload(){if(!VIEW)return;try{const r=await fetch(`${VIEW.u}/h/${VIEW.c}.json`,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(!j||!j.d){vst='bad';draw();return}
+const d=JSON.parse(j.d);if(!okS(d))throw 0;S=Object.assign(blank(),d);VT=j.t||Date.now();vst='ok';try{localStorage.setItem('serviciosViewerData',JSON.stringify({d,t:VT}))}catch(e){}}catch(e){vst='off'}draw()}
+function vlisten(){if(!VIEW||es||!window.EventSource||!navigator.onLine)return;try{es=new EventSource(`${VIEW.u}/h/${VIEW.c}/t.json`)}catch(e){return}
+const h=()=>{clearTimeout(vt);vt=setTimeout(vload,400)};es.addEventListener('put',h);es.addEventListener('patch',h);
+es.onerror=()=>{if(es&&es.readyState==2){es=null}vst='off';draw()}}
+addEventListener('online',()=>{if(VIEW){vload();vlisten()}else{push();syUI()}});
+addEventListener('offline',()=>{if(es){es.close();es=null}if(VIEW){vst='off';draw()}else syUI()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!='visible')return;if(VIEW){vload();vlisten()}else push()});
+setInterval(()=>{if(SY&&SY.dirty)push()},30000);
+
+draw();
+if(VIEW){vload();vlisten()}else if(SY&&SY.dirty)push();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
