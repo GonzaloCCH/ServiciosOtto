@@ -84,7 +84,7 @@ const bal=(m,sv)=>r2(credit(m,sv)-charge(m,sv));
 const optL=(l,s,extra)=>(extra||'')+S[l].map(x=>`<option value="${x.id}" ${x.id==s?'selected':''}>${E(x.name)}</option>`).join('');
 const balH=v=>v<=-0.005?`<span class="chip bad">Debe ${money(-v)}</span>`:`<b class="nw" style="color:${v>=0.005?'var(--gt)':'inherit'}">${money(v)}</b>`;
 let tab='res',ce='',lm=30,sel='';
-const go=t=>{tab=t;ce='';lm=30;draw();scrollTo(0,0)};
+const go=t=>{tab=t;ce='';lm=30;mt=0;draw();scrollTo(0,0)};
 const ted=k=>{ce=ce===k?'':k;draw()};
 const more=()=>{lm+=30;draw()};
 const tgl=(a,v)=>{const i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v)};
@@ -95,7 +95,7 @@ function fld(k,id,p,lb,t,v,inner){const c=`onchange="upX('${k}','${id}','${p}',t
 return `<label>${lb}</label>`+(inner!=null?`<select ${c}>${inner}</select>`:`<input type="${t=='d'?'date':'text'}" ${t=='n'?'inputmode="decimal"':''} value="${E(v)}" ${c}>`)}
 function upX(k,id,p,v,t){const x=(k=='A'?S.pay:S.out).find(y=>y.id==id);if(!x)return;
 if(t=='n'){v=num(v);if(!(v>0)){msg('Monto no válido');draw();return}v=r2(v)}else if(t=='d'&&!v){draw();return}
-x[p]=v;if(k=='O'&&p=='sv'){const s=S.services.find(y=>y.id==v);x.p=s?s.p.filter(i=>S.members.some(m=>m.id==i)):[]}save();draw()}
+if(p=='mo')v=ym(+v);x[p]=v;if(k=='O'&&p=='sv'){const s=S.services.find(y=>y.id==v);x.p=s?s.p.filter(i=>S.members.some(m=>m.id==i)):[]}save();draw()}
 
 /* ---------- Resumen ---------- */
 function resumen(){if(noData())return empty('Agrega personas y servicios en Ajustes.');
@@ -105,51 +105,83 @@ return `<div class="card"><h2>Disponible total</h2><div class="big" style="color
 <div class="card"><h2>Por servicio</h2>${bs.map(x=>`<div class="row"><span class="grow"><b>${E(x.s.name)}</b></span>${balH(x.v)}</div>`).join('')}</div>
 <div class="card"><h2>Por persona</h2>${pb.map(x=>`<div class="row"><div class="grow"><b>${E(x.m.name)}</b><div class="mu">${x.l.map(y=>E(y.n)+' '+r2(y.v).toFixed(2)).join(' · ')||'Sin movimientos'}</div></div>${balH(x.v)}</div>`).join('')}</div>`}
 
+/* ---------- Fechas y meses ---------- */
+let mt=0;
+const fd=d=>String(d||'').split('-').reverse().join('/');
+const mo=x=>/^\d{4}-\d{2}$/.test(x.mo||'')?x.mo:String(x.d||today()).slice(0,7);
+const byD=a=>a.slice().sort((x,y)=>String(y.d).localeCompare(String(x.d)));
+const mOpts=(sel,lab)=>{let h='';for(let k=Math.min(curN()-36,sel);k<=Math.max(curN()+12,sel);k++)h+=`<option value="${k}" ${k==sel?'selected':''}>${lab?lab(k):mlong(k)}</option>`;return h};
+/* Cuánto cubre cada mes un servicio de una persona: cada abono se aplica desde su mes y el sobrante pasa al siguiente */
+function cov(m,sv,ex){const s=S.services.find(x=>x.id==sv),q=s?+s.q||0:0,f={};if(!(q>0))return{q,f,first:null,last:null};
+const L=S.pay.filter(p=>p.m==m&&p.sv.includes(sv)).map((p,i)=>({k:n12(mo(p)),d:String(p.d),i,a:p.a/p.sv.length}));if(ex)L.push({k:ex.k,d:'9',i:-1,a:ex.a});
+L.sort((x,y)=>x.k-y.k||x.d.localeCompare(y.d)||y.i-x.i);
+L.forEach(x=>{let k=x.k,r=x.a,g=0;while(r>.004&&g++<1200){const n=q-(f[k]||0);if(n>.004){const t=Math.min(n,r);f[k]=(f[k]||0)+t;r-=t}k++}});
+const ks=Object.keys(f).map(Number);return{q,f,first:L.length?L[0].k:null,last:ks.length?Math.max(...ks):null}}
+function firstOpen(m,ids){const C=ids.map(i=>cov(m,i)).filter(c=>c.q>0);if(!C.length)return curN();
+const b=Math.min(curN(),...C.map(c=>c.first==null?curN():c.first));
+for(let k=b;k<b+240;k++)if(C.some(c=>(c.f[k]||0)<c.q-.004))return k;return curN()}
+function abMonths(m,ids,sel){const C=ids.map(i=>cov(m,i)).filter(c=>c.q>0);
+return mOpts(sel,k=>{let s=mlong(k);if(C.length){const need=sumB(C,c=>Math.max(0,c.q-(c.f[k]||0))),got=sumB(C,c=>c.f[k]||0);s+=need<.005?' · ✓ pagado':got>.004?' · falta '+r2(need).toFixed(2):' · sin pagar'}return s})}
+
 /* ---------- Abonos ---------- */
-function tg(b){b.classList.toggle('on');ah()}
-function ah(){const h=$('a_h');if(!h)return;const a=num($('a_a').value),ids=[...document.querySelectorAll('#a_t .tg.on')].map(b=>nm('services',b.dataset.id));
-h.textContent=!ids.length?'Elige uno o más servicios':a>0?(ids.length>1?`${ids.join(' + ')}: ${money(a/ids.length)} a cada uno`:`Todo ${money(a)} va a ${ids[0]}`):''}
-function addA(){const ids=[...document.querySelectorAll('#a_t .tg.on')].map(b=>b.dataset.id),a=num($('a_a').value);
+const selIds=()=>[...document.querySelectorAll('#a_t .tg.on')].map(b=>b.dataset.id);
+function tg(b){b.classList.toggle('on');am()}
+function am(reset){const e=$('a_k');if(!e)return;if(reset)mt=0;const m=$('a_m').value,ids=selIds();e.innerHTML=abMonths(m,ids,mt?+e.value:firstOpen(m,ids));ah()}
+function ah(){const h=$('a_h');if(!h)return;const a=num($('a_a').value),ids=selIds(),ns=ids.map(i=>nm('services',i));
+let t=!ids.length?'Elige uno o más servicios':a>0?(ids.length>1?`${ns.join(' + ')}: ${money(a/ids.length)} a cada uno`:`Todo ${money(a)} va a ${ns[0]}`):'';
+if(ids.length&&a>0){const m=$('a_m').value,k=+$('a_k').value,c0=cov(m,ids[0]),c1=cov(m,ids[0],{k,a:a/ids.length});
+if(c0.q>0){const o=Object.keys(c1.f).map(Number).sort((x,y)=>x-y).filter(j=>c1.f[j]-(c0.f[j]||0)>.004).slice(0,6).map(j=>mlab(j)+(c1.f[j]>=c1.q-.005?' ✓':' +'+r2(c1.f[j]-(c0.f[j]||0)).toFixed(2)));if(o.length)t+=' · Cubre: '+o.join(', ')}}
+h.textContent=t}
+function addA(){const ids=selIds(),a=num($('a_a').value);
 if(!ids.length)return msg('Elige al menos un servicio');if(!(a>0))return msg('Escribe el monto');if(!$('a_m').value)return msg('Elige quién abona');
-S.pay.unshift({id:uid(),m:$('a_m').value,sv:ids,a:r2(a),d:today(),n:$('a_n').value.trim()});save();msg('Abono guardado');draw()}
+S.pay.unshift({id:uid(),m:$('a_m').value,sv:ids,a:r2(a),d:$('a_d').value||today(),mo:ym(+$('a_k').value),n:$('a_n').value.trim()});save();msg('Abono guardado');mt=0;draw()}
 function delA(id){if(!confirm('¿Eliminar este abono?'))return;S.pay=S.pay.filter(p=>p.id!=id);ce='';save();draw()}
 function tgA(id,sv){const x=S.pay.find(p=>p.id==id);if(!x)return;const c=x.sv.slice();tgl(c,sv);if(!c.length)return msg('Elige al menos un servicio');x.sv=c;save();draw()}
-function arow(p){const body=fld('A',p.id,'m','Persona','x',0,optL('members',p.m))+fld('A',p.id,'a','Monto','n',p.a)+fld('A',p.id,'d','Fecha','d',p.d)+fld('A',p.id,'n','Nota','t',p.n||'')+`<label>Servicios</label><div class="tgs">${S.services.map(s=>`<button class="tg ${p.sv.includes(s.id)?'on':''}" onclick="tgA('${p.id}','${s.id}')">${E(s.name)}</button>`).join('')}</div>`;
-return rowH('a'+p.id,`<b>${E(nm('members',p.m))}</b> · ${money(p.a)}`,`${E(p.d)} · ${p.sv.map(i=>E(nm('services',i))).join(', ')}${p.n?' · '+E(p.n):''}`,body,`delA('${p.id}')`)}
+function arow(p){const body=fld('A',p.id,'m','Persona','x',0,optL('members',p.m))+fld('A',p.id,'a','Monto','n',p.a)+fld('A',p.id,'d','Fecha de registro','d',p.d)+fld('A',p.id,'mo','Mes al que corresponde','x',0,mOpts(n12(mo(p))))+fld('A',p.id,'n','Nota','t',p.n||'')+`<label>Servicios</label><div class="tgs">${S.services.map(s=>`<button class="tg ${p.sv.includes(s.id)?'on':''}" onclick="tgA('${p.id}','${s.id}')">${E(s.name)}</button>`).join('')}</div>`;
+return rowH('a'+p.id,`<b>${E(nm('members',p.m))}</b> · ${money(p.a)}`,`${fd(p.d)} · mes ${mlab(n12(mo(p)))} · ${p.sv.map(i=>E(nm('services',i))).join(', ')}${p.n?' · '+E(p.n):''}`,body,`delA('${p.id}')`)}
 function abonos(){if(noData())return empty('Agrega personas y servicios en Ajustes.');
 return `<div class="card"><h2>Registrar abono</h2><label>¿A qué servicios va? (puedes elegir varios)</label><div class="tgs" id="a_t">${S.services.map(s=>`<button type="button" class="tg" data-id="${s.id}" onclick="tg(this)">${E(s.name)}</button>`).join('')}</div>
-<label>Quién abona</label><select id="a_m">${optL('members','')}</select>
+<label>Quién abona</label><select id="a_m" onchange="am(1)">${optL('members','')}</select>
 <label>Monto</label><input id="a_a" type="text" inputmode="decimal" placeholder="0.00" oninput="ah()">
+<label>Fecha de registro (hoy por defecto)</label><input id="a_d" type="date" value="${today()}">
+<label>Mes al que corresponde</label><select id="a_k" onchange="mt=1;ah()">${abMonths(S.members[0].id,[],curN())}</select>
 <label>Nota (opcional)</label><input id="a_n" type="text">
 <div class="mu" id="a_h" style="margin:-4px 0 10px"></div><button class="btn" onclick="addA()">Guardar abono</button></div>
-<div class="card"><h2>Registro de abonos</h2>${S.pay.length?S.pay.slice(0,lm).map(arow).join('')+(S.pay.length>lm?`<button class="btn s" style="margin-top:8px" onclick="more()">Ver más</button>`:''):'<div class="mu">Aún no hay abonos.</div>'}</div>`}
+<div class="card"><h2>Registro de abonos</h2>${S.pay.length?byD(S.pay).slice(0,lm).map(arow).join('')+(S.pay.length>lm?`<button class="btn s" style="margin-top:8px" onclick="more()">Ver más</button>`:''):'<div class="mu">Aún no hay abonos.</div>'}</div>`}
 
 /* ---------- Salidas ---------- */
 const parts=s=>s?s.p.filter(i=>S.members.some(m=>m.id==i)):[];
+const nextO=sv=>{let l=-1;S.out.forEach(o=>{if(o.sv==sv)l=Math.max(l,n12(mo(o)))});return l<0?curN():l+1};
+const oMonths=(sv,sel)=>mOpts(sel,k=>mlong(k)+(sv&&S.out.some(o=>o.sv==sv&&n12(mo(o))==k)?' · ya registrado':''));
+function om(reset){const e=$('o_k');if(!e)return;if(reset)mt=0;const sv=$('o_s').value;e.innerHTML=oMonths(sv,mt?+e.value:nextO(sv));oh()}
 function oh(){const h=$('o_h');if(!h)return;const s=S.services.find(x=>x.id==$('o_s').value),a=num($('o_a').value);if(!s||!(a>0)){h.textContent='';return}
 const p=parts(s);h.textContent=p.length?`Se descuenta ${money(a/p.length)} a cada uno: ${p.map(i=>nm('members',i)).join(', ')}`:'Este servicio no tiene personas. Agrégalas en Ajustes.'}
 function addO(){const s=S.services.find(x=>x.id==$('o_s').value),a=num($('o_a').value);if(!s)return msg('Elige el servicio');if(!(a>0))return msg('Escribe el total a pagar');
 const p=parts(s);if(!p.length)return msg('Este servicio no tiene personas');
-S.out.unshift({id:uid(),sv:s.id,a:r2(a),d:today(),n:$('o_n').value.trim(),p});save();msg('Salida registrada');draw()}
+S.out.unshift({id:uid(),sv:s.id,a:r2(a),d:$('o_d').value||today(),mo:ym(+$('o_k').value),n:$('o_n').value.trim(),p});save();msg('Salida registrada');mt=0;draw()}
 function delO(id){if(!confirm('¿Eliminar esta salida? Se devuelve el descuento a las personas.'))return;S.out=S.out.filter(o=>o.id!=id);ce='';save();draw()}
 function tgO(id,m){const x=S.out.find(o=>o.id==id);if(!x)return;const c=x.p.slice();tgl(c,m);if(!c.length)return msg('Elige al menos una persona');x.p=c;save();draw()}
-function orow(o){const body=fld('O',o.id,'sv','Servicio','x',0,optL('services',o.sv))+fld('O',o.id,'a','Total pagado','n',o.a)+fld('O',o.id,'d','Fecha','d',o.d)+fld('O',o.id,'n','Nota','t',o.n||'')+`<label>Personas a las que se descuenta</label><div class="tgs">${S.members.map(m=>`<button class="tg ${o.p.includes(m.id)?'on':''}" onclick="tgO('${o.id}','${m.id}')">${E(m.name)}</button>`).join('')}</div>`;
-return rowH('o'+o.id,`<b>${E(nm('services',o.sv))}</b> · ${money(o.a)}`,`${E(o.d)} · ${money(o.a/o.p.length)} c/u · ${o.p.map(i=>E(nm('members',i))).join(', ')}${o.n?' · '+E(o.n):''}`,body,`delO('${o.id}')`)}
+function orow(o){const body=fld('O',o.id,'sv','Servicio','x',0,optL('services',o.sv))+fld('O',o.id,'a','Total pagado','n',o.a)+fld('O',o.id,'d','Fecha de registro','d',o.d)+fld('O',o.id,'mo','Mes que se pagó','x',0,mOpts(n12(mo(o))))+fld('O',o.id,'n','Nota','t',o.n||'')+`<label>Personas a las que se descuenta</label><div class="tgs">${S.members.map(m=>`<button class="tg ${o.p.includes(m.id)?'on':''}" onclick="tgO('${o.id}','${m.id}')">${E(m.name)}</button>`).join('')}</div>`;
+return rowH('o'+o.id,`<b>${E(nm('services',o.sv))}</b> · ${money(o.a)}`,`${fd(o.d)} · mes ${mlab(n12(mo(o)))} · ${money(o.a/o.p.length)} c/u · ${o.p.map(i=>E(nm('members',i))).join(', ')}${o.n?' · '+E(o.n):''}`,body,`delO('${o.id}')`)}
 function salidas(){if(noData())return empty('Agrega personas y servicios en Ajustes.');
-return `<div class="card"><h2>Registrar salida (pago del servicio)</h2><label>Servicio a pagar</label><select id="o_s" onchange="oh()">${optL('services','','<option value="">Elige un servicio…</option>')}</select>
-<label>Total a pagar este mes</label><input id="o_a" type="text" inputmode="decimal" placeholder="0.00" oninput="oh()">
+return `<div class="card"><h2>Registrar salida (pago del servicio)</h2><label>Servicio a pagar</label><select id="o_s" onchange="om(1)">${optL('services','','<option value="">Elige un servicio…</option>')}</select>
+<label>Total a pagar</label><input id="o_a" type="text" inputmode="decimal" placeholder="0.00" oninput="oh()">
+<label>Fecha de registro (hoy por defecto)</label><input id="o_d" type="date" value="${today()}">
+<label>Mes que se está pagando</label><select id="o_k" onchange="mt=1">${oMonths('',curN())}</select>
 <label>Nota (opcional)</label><input id="o_n" type="text">
 <div class="mu" id="o_h" style="margin:-4px 0 10px"></div><button class="btn" onclick="addO()">Registrar salida</button></div>
-<div class="card"><h2>Registro de salidas</h2>${S.out.length?S.out.slice(0,lm).map(orow).join('')+(S.out.length>lm?`<button class="btn s" style="margin-top:8px" onclick="more()">Ver más</button>`:''):'<div class="mu">Aún no hay salidas.</div>'}</div>`}
+<div class="card"><h2>Registro de salidas</h2>${S.out.length?byD(S.out).slice(0,lm).map(orow).join('')+(S.out.length>lm?`<button class="btn s" style="margin-top:8px" onclick="more()">Ver más</button>`:''):'<div class="mu">Aún no hay salidas.</div>'}</div>`}
 
 /* ---------- Personas ---------- */
 function sinfo(m,sv){const s=S.services.find(x=>x.id==sv),b=bal(m,sv),q=+s.q||0;
 if(!s.p.includes(m)&&!S.pay.some(p=>p.m==m&&p.sv.includes(sv))&&!S.out.some(o=>o.sv==sv&&o.p.includes(m)))return null;
-let lo=-1;S.out.forEach(o=>{if(o.sv==sv)lo=Math.max(lo,n12(o.d.slice(0,7)))});const start=Math.max(curN(),lo+1);
-let full=0,frac=0;if(q>0&&b>0){full=Math.floor(b/q+1e-9);frac=b/q-full;if(frac<.005)frac=0}
-const n=Math.min(36,Math.max(6,full+2)),cells=[];for(let i=0;i<n;i++)cells.push({k:start+i,t:i<full?'full':(i==full&&frac>0?'part':'none')});
-return{b,q,full,frac,cells,upto:full>0?start+full-1:-1}}
-function cellH(c,i){let bg,tx='';if(c.t=='full'){bg='var(--g)';tx='✓'}else if(c.t=='part'){bg=`linear-gradient(90deg,var(--g) ${i.frac*100}%,var(--r) ${i.frac*100}%)`;tx=r2(i.frac*i.q).toFixed(2)}else bg='var(--r)';
+const c=cov(m,sv),cells=[];let upto=-1;
+if(q>0){let first=Math.min(curN(),c.first==null?1e9:c.first);S.out.forEach(o=>{if(o.sv==sv&&o.p.includes(m))first=Math.min(first,n12(mo(o)))});
+const last=Math.max(c.last==null?0:c.last+1,curN()+1,first+5),from=Math.max(first,last-35);
+for(let k=from;k<=last;k++){const a=c.f[k]||0;cells.push({k,a,t:a>=q-.005?'full':a>.004?'part':'none'})}
+for(let k=first;(c.f[k]||0)>=q-.005;k++)upto=k}
+return{b,q,cells,upto}}
+function cellH(c,i){let bg,tx='';if(c.t=='full'){bg='var(--g)';tx='✓'}else if(c.t=='part'){const f=c.a/i.q*100;bg=`linear-gradient(90deg,var(--g) ${f}%,var(--r) ${f}%)`;tx=r2(c.a).toFixed(2)}else bg='var(--r)';
 return `<div class="m" style="background:${bg}"><b>${mlab(c.k)}</b><span>${tx}</span></div>`}
 function pickP(v){sel=v;if(VIEW)try{localStorage.setItem('serviciosMe',v)}catch(e){};draw()}
 function personas(){if(noData())return empty('Agrega personas y servicios en Ajustes.');
@@ -185,8 +217,48 @@ function wipe(){if(!confirm('¿Borrar TODOS los datos de la app?')||!confirm('Es
 async function upd(){try{for(const x of await navigator.serviceWorker.getRegistrations())await x.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.reload()}
 function ajustes(){return catCard('members')+catCard('services')+shareCard()+
 `<div class="card"><h2>Moneda</h2><label>Símbolo (Q, $, L…)</label><input id="cur" type="text" maxlength="4" value="${E(S.cur)}"><button class="btn" onclick="setCur()">Guardar</button></div>
-<div class="card"><h2>Respaldo de datos</h2><div class="btns"><button class="btn s" onclick="exp()">Guardar respaldo</button><button class="btn s" onclick="$('imf').click()">Restaurar respaldo</button></div><input id="imf" type="file" accept=".json,application/json" style="display:none" onchange="imp(this.files[0]);this.value=''"></div>
+<div class="card"><h2>Respaldo de datos</h2><button class="btn" onclick="expX()" style="margin-bottom:8px">📊 Respaldo en Excel (por hojas)</button><div class="btns"><button class="btn s" onclick="exp()">Respaldo para restaurar</button><button class="btn s" onclick="$('imf').click()">Restaurar respaldo</button></div><div class="mu" style="margin-top:8px">El Excel es para leer y revisar (hojas: Resumen, Abonos, Salidas, Meses pagados, Servicios). Para recuperar datos usa el respaldo para restaurar.</div><input id="imf" type="file" accept=".json,application/json" style="display:none" onchange="imp(this.files[0]);this.value=''"></div>
 <div class="card"><div class="btns"><button class="btn s" onclick="upd()">Actualizar app</button><button class="btn d" onclick="wipe()">Borrar todo</button></div></div>`}
+
+/* ---------- Respaldo en Excel (sin librerías) ---------- */
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0};
+function zip(files){const te=new TextEncoder(),ch=[],cd=[];let off=0;const u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>>24&255];
+files.forEach(([n,t])=>{const nb=te.encode(n),d=te.encode(t),c=crc(d),L=[...u32(c),...u32(d.length),...u32(d.length),...u16(nb.length)];
+const h=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x800),0,0,0,0,0x21,0,...L,0,0]);ch.push(h,nb,d);
+cd.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x800),0,0,0,0,0x21,0,...L,...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);off+=h.length+nb.length+d.length});
+const cs=cd.reduce((t,x)=>t+x.length,0);
+return new Blob([...ch,...cd,new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cs),...u32(off),0,0])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const cl=i=>{let s='';for(i++;i>0;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s};
+const X=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+const dS=d=>{const[y,m,dd]=String(d).split('-').map(Number);return Date.UTC(y,m-1,dd||1)/864e5+25569};
+const H=v=>({v,s:1}),M=v=>({v:r2(v),s:2}),D=d=>({v:dS(d),s:3}),KM=k=>({v:dS(ym(k)+'-01'),s:4}),BM=v=>({v:r2(v),s:5}),B=v=>({v,s:6});
+function sheet(rows){const w=[];rows.forEach(r=>r.forEach((c,j)=>{const v=c&&c.v!=null?c.v:c;w[j]=Math.min(45,Math.max(w[j]||10,(typeof v=='string'?v.length:12)+3))}));
+return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${w.map((x,j)=>`<col min="${j+1}" max="${j+1}" width="${x}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((r,i)=>`<row r="${i+1}">${r.map((c,j)=>{if(c==null||c==='')return'';const o=typeof c=='object'?c:{v:c},v=o.v,ref=cl(j)+(i+1),s=o.s?` s="${o.s}"`:'';return typeof v=='number'?`<c r="${ref}"${s}><v>${v}</v></c>`:`<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`}).join('')}</row>`).join('')}</sheetData></worksheet>`}
+const xf=(n,f,fl,al)=>`<xf numFmtId="${n}" fontId="${f}" fillId="${fl}" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1">${al||''}</xf>`;
+const STY=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="164" formatCode="#,##0.00"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy"/><numFmt numFmtId="166" formatCode="mmm yyyy"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF10A37F"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7">${xf(0,0,0)}${xf(0,1,2,'<alignment horizontal="center" vertical="center" wrapText="1"/>')}${xf(164,0,0)}${xf(165,0,0,'<alignment horizontal="center"/>')}${xf(166,0,0,'<alignment horizontal="center"/>')}${xf(164,2,0)}${xf(0,2,0)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+function expX(){try{const sv=S.services,mb=S.members,tot=(f,a)=>sumB(a,f);
+const abon=S.pay.slice().sort((a,b)=>n12(mo(a))-n12(mo(b))||String(a.d).localeCompare(b.d)),sal=S.out.slice().sort((a,b)=>n12(mo(a))-n12(mo(b))||String(a.d).localeCompare(b.d));
+const sh=[];
+sh.push(['Resumen',[[H('Persona'),...sv.map(s=>H(s.name)),H('Total disponible'),H('Total abonado')],
+...mb.map(m=>[m.name,...sv.map(s=>M(bal(m.id,s.id))),BM(sumB(sv,s=>bal(m.id,s.id))),M(sumB(S.pay.filter(p=>p.m==m.id),p=>p.a))]),
+[B('TOTAL'),...sv.map(s=>BM(sumB(mb,m=>bal(m.id,s.id)))),BM(sumB(mb,m=>sumB(sv,s=>bal(m.id,s.id)))),BM(sumB(S.pay,p=>p.a))],[],['Moneda',S.cur],['Generado el',{v:dS(today()),s:3}]]]);
+sh.push(['Abonos',[[H('Fecha de registro'),H('Mes que cubre'),H('Persona'),H('Servicios'),H('Monto'),H('Nota')],
+...abon.map(p=>[D(p.d),KM(n12(mo(p))),nm('members',p.m),p.sv.map(i=>nm('services',i)).join(', '),M(p.a),p.n||'']),[B('TOTAL'),'','','',BM(sumB(abon,p=>p.a))]]]);
+sh.push(['Salidas',[[H('Fecha de registro'),H('Mes que se pagó'),H('Servicio'),H('Total pagado'),H('Personas'),H('Por persona'),H('Nota')],
+...sal.map(o=>[D(o.d),KM(n12(mo(o))),nm('services',o.sv),M(o.a),o.p.map(i=>nm('members',i)).join(', '),M(o.a/o.p.length),o.n||'']),[B('TOTAL'),'','',BM(sumB(sal,o=>o.a))]]]);
+const ms=[[H('Persona'),H('Servicio'),H('Mes'),H('Cuota'),H('Abonado'),H('Falta'),H('Estado')]];
+mb.forEach(m=>sv.forEach(s=>{const i=sinfo(m.id,s.id);if(i&&i.q>0)i.cells.forEach(c=>ms.push([m.name,s.name,KM(c.k),M(i.q),M(c.a),M(Math.max(0,i.q-c.a)),c.t=='full'?'Pagado':c.t=='part'?'Parcial':'Sin pagar']))}));
+sh.push(['Meses pagados',ms]);
+sh.push(['Servicios',[[H('Servicio'),H('Cuota mensual por persona'),H('Quiénes pagan'),H('Total abonado'),H('Total pagado (salidas)'),H('Disponible')],
+...sv.map(s=>[s.name,M(s.q||0),parts(s).map(i=>nm('members',i)).join(', '),M(sumB(S.pay.filter(p=>p.sv.includes(s.id)),p=>p.a/p.sv.length)),M(sumB(S.out.filter(o=>o.sv==s.id),o=>o.a)),BM(sumB(mb,m=>bal(m.id,s.id)))])]]);
+const R='xmlns="http://schemas.openxmlformats.org/package/2006/relationships"',P='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+const files=[['[Content_Types].xml',P+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sh.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+['_rels/.rels',P+`<Relationships ${R}><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+['xl/workbook.xml',P+`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sh.map((s,i)=>`<sheet name="${X(s[0])}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+['xl/_rels/workbook.xml.rels',P+`<Relationships ${R}>${sh.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sh.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+['xl/styles.xml',STY],...sh.map((s,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',sheet(s[1])])];
+const b=zip(files),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='respaldo-servicios-'+today()+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);msg('Excel descargado')}catch(e){msg('No se pudo crear el Excel')}}
 
 /* ---------- Compartir (admin) y modo ver ---------- */
 const FB={auth:'https://identitytoolkit.googleapis.com/v1/accounts:signUp',ref:'https://securetoken.googleapis.com/v1/token'};
