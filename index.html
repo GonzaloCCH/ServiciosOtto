@@ -9,14 +9,14 @@
 @media(prefers-color-scheme:dark){:root{--bg:#111;--card:#1c1c1e;--tx:#f2f2f2;--mu:#9a9aa0;--bd:#333;--g:#14532d;--gt:#86efac;--r:#5b1f1f;--rt:#fca5a5;color-scheme:dark}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{font-size:clamp(16px,calc(13px + 1vw),21px);-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}html,body{max-width:100%;overflow-x:hidden}
-body{margin:0 auto;max-width:760px;background:var(--bg);color:var(--tx);font:.9375rem Roboto,system-ui,-apple-system,sans-serif;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(84px + env(safe-area-inset-bottom,0px))}
+body{margin:0;background:var(--bg);color:var(--tx);font:.9375rem Roboto,system-ui,-apple-system,sans-serif;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(84px + env(safe-area-inset-bottom,0px))}
 h1{font-size:1.125rem;margin:2px 0 10px}h2{font-size:0.8125rem;margin:0 0 8px;color:var(--mu);font-weight:600}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px;min-width:0}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px max(4px,calc((100% - 760px)/2)) calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
 nav button{flex:1;min-width:0;background:none;border:0;color:var(--mu);font-size:0.6875rem;padding:4px 0;line-height:1.3}nav button span{display:block;font-size:1.1875rem}nav button.on{color:var(--ac);font-weight:700}
 input,select{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;padding:10px;margin:3px 0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;-webkit-appearance:none;appearance:none}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--mu) 50%),linear-gradient(135deg,var(--mu) 50%,transparent 50%);background-position:calc(100% - 17px) 19px,calc(100% - 12px) 19px;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
-input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;padding:0;-webkit-appearance:auto;appearance:auto;accent-color:var(--ac)}
+input[type=range]{-webkit-appearance:auto;appearance:auto;min-height:36px;padding:0;border:0;background:none;accent-color:var(--ac)}input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;padding:0;-webkit-appearance:auto;appearance:auto;accent-color:var(--ac)}
 label,.lb{font-size:0.75rem;color:var(--mu);display:block}
 .btn{display:block;width:100%;min-height:44px;padding:11px;border:0;border-radius:10px;background:var(--ac);color:#fff;font:inherit;font-weight:600}
 .btn.s{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}.btn.d{background:var(--r);color:var(--rt)}
@@ -192,6 +192,16 @@ h+=items.length?items.map(({s,i})=>`<div class="card"><div class="hd"><b>${E(s.n
 const rk=S.members.map(m=>({n:m.name,v:sumB(S.pay.filter(p=>p.m==m.id),p=>p.a)})).sort((a,b)=>b.v-a.v),mx=Math.max(1,...rk.map(x=>x.v));
 return h+`<div class="card"><h2>Quién ha abonado más</h2>${rk.map((x,i)=>`<div class="row"><div class="grow">${i+1}. ${E(x.n)}<div class="bar"><i style="width:${x.v/mx*100}%"></i></div></div><b class="nw">${money(x.v)}</b></div>`).join('')}</div>`}
 
+/* ---------- Pantalla ---------- */
+let UI={dev:'',z:100};try{const u=JSON.parse(localStorage.getItem('serviciosUI')||'null');if(u&&typeof u=='object')UI={dev:['iphone','android','tablet'].includes(u.dev)?u.dev:'',z:+u.z>=60&&+u.z<=250?+u.z:100}}catch(e){}
+const DB={iphone:16,android:19,tablet:24};
+function applyUI(){document.documentElement.style.fontSize=UI.dev?(DB[UI.dev]*UI.z/100)+'px':(UI.z!=100?'calc(clamp(16px,calc(13px + 1vw),21px) * '+UI.z/100+')':'')}
+const saveUI=()=>{try{localStorage.setItem('serviciosUI',JSON.stringify(UI))}catch(e){}};
+function setDev(d){UI={dev:d,z:100};applyUI();saveUI();draw()}
+function setZ(v){UI.z=+v;applyUI();saveUI();const e=$('zl');if(e)e.textContent=UI.z+'%'}
+function uiCard(){const D=[['','Automático'],['iphone','iPhone'],['android','Android'],['tablet','Tablet']];
+return `<div class="card"><h2>Pantalla y tamaño del texto</h2><label>¿En qué equipo la usas?</label><div class="tgs">${D.map(d=>`<button class="tg ${UI.dev==d[0]?'on':''}" onclick="setDev('${d[0]}')">${d[1]}</button>`).join('')}</div>
+<label>Tamaño del texto: <b id="zl">${UI.z}%</b></label><input type="range" min="60" max="250" step="5" value="${UI.z}" oninput="setZ(this.value)"><div class="btns"><button class="btn s" onclick="setZ(100);draw()">Tamaño normal</button></div></div>`}
 /* ---------- Ajustes ---------- */
 const dup=(k,name,id)=>S[k].some(x=>x.id!=id&&x.name.toLowerCase()==name.toLowerCase());
 const qv=v=>{const x=num(v);return x>0?r2(x):0};
@@ -215,7 +225,7 @@ function exp(){const b=new Blob([JSON.stringify(Object.assign({},S,SY?{_sync:SY}
 function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!okS(x))throw 0;if(!confirm('Esto reemplaza todos los datos actuales. ¿Continuar?'))return;const sy=x._sync;S=Object.assign(def(),x);delete S._sync;if(sy&&sy.u&&sy.c){SY=sy;SY.dirty=1;saveSY()}save();msg('Respaldo restaurado');draw()}catch(e){alert('El archivo no es un respaldo válido')}};r.readAsText(f)}
 function wipe(){if(!confirm('¿Borrar TODOS los datos de la app?')||!confirm('Esta acción no se puede deshacer. ¿Seguro?'))return;S=def();save();ce='';draw()}
 async function upd(){try{for(const x of await navigator.serviceWorker.getRegistrations())await x.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.reload()}
-function ajustes(){return catCard('members')+catCard('services')+shareCard()+
+function ajustes(){return uiCard()+catCard('members')+catCard('services')+shareCard()+
 `<div class="card"><h2>Moneda</h2><label>Símbolo (Q, $, L…)</label><input id="cur" type="text" maxlength="4" value="${E(S.cur)}"><button class="btn" onclick="setCur()">Guardar</button></div>
 <div class="card"><h2>Respaldo de datos</h2><button class="btn" onclick="expX()" style="margin-bottom:8px">📊 Respaldo en Excel (por hojas)</button><div class="btns"><button class="btn s" onclick="exp()">Respaldo para restaurar</button><button class="btn s" onclick="$('imf').click()">Restaurar respaldo</button></div><div class="mu" style="margin-top:8px">El Excel es para leer y revisar (hojas: Resumen, Abonos, Salidas, Meses pagados, Servicios). Para recuperar datos usa el respaldo para restaurar.</div><input id="imf" type="file" accept=".json,application/json" style="display:none" onchange="imp(this.files[0]);this.value=''"></div>
 <div class="card"><div class="btns"><button class="btn s" onclick="upd()">Actualizar app</button><button class="btn d" onclick="wipe()">Borrar todo</button></div></div>`}
@@ -305,7 +315,7 @@ if(!T.some(x=>x[0]==tab))tab='res';
 $('n').innerHTML=T.map(([k,i,l])=>`<button class="${tab==k?'on':''}" onclick="go('${k}')"><span>${i}</span>${l}</button>`).join('');
 $('ttl').textContent=VIEW?'👀 Servicios del hogar':'💡 Servicios del hogar';
 $('v').innerHTML=(VIEW?`<div class="vb">${vtext()}</div>`:'')+(tab=='res'?resumen():tab=='abo'?abonos():tab=='sal'?salidas():tab=='per'?personas():ajustes())}
-if(migrated)save();
+applyUI();if(migrated)save();
 draw();
 if(VIEW){vload();vlisten()}else if(SY&&SY.dirty)push();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
